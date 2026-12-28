@@ -2,19 +2,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
+  <!-- Google Tag Manager -->
+  <script>
+    (function(w,d,s,l,i){
+      w[l]=w[l]||[];
+      w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+      var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),
+      dl=l!='dataLayer'?'&l='+l:'';
+      j.async=true;
+      j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+      f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PZK8977L');
+  </script>
+  <!-- End Google Tag Manager -->
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex, nofollow">
+
   <title>Dashboard | EBBUDGET</title>
+
+  <meta name="description" content="Manage your personal and business finances with EBBUDGET.">
+
   <link rel="manifest" href="pwa/manifest.json">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/responsive.css">
+
 </head>
+
 <body>
 
+<!-- Google Tag Manager (noscript) -->
+<noscript>
+  <iframe
+    src="https://www.googletagmanager.com/ns.html?id=GTM-PZK8977L"
+    height="0"
+    width="0"
+    style="display:none;visibility:hidden">
+  </iframe>
+</noscript>
+<!-- End Google Tag Manager (noscript) -->
+
 <header class="header">
-  <a href="index.html" class="logo">EB<span>BUDGET</span></a>
+
+  <a href="index.html" class="logo">
+    EB<span>BUDGET</span>
+  </a>
+
   <nav class="navigation">
     <a href="dashboard.html">Dashboard</a>
     <a href="pages/income.html">Income</a>
@@ -22,7 +60,11 @@
     <a href="pages/budget.html">Budget</a>
     <a href="profile.html">Profile</a>
   </nav>
-  <button id="logout-btn" class="btn">Logout</button>
+
+  <button id="logout-btn" class="btn" type="button">
+    Logout
+  </button>
+
 </header>
 
 <main class="dashboard-container">
@@ -32,10 +74,12 @@
       <h1>Dashboard</h1>
       <p>Welcome to your financial overview.</p>
     </div>
+
     <span id="dashboard-date"></span>
   </section>
 
   <section class="stats-grid">
+
     <article class="stat-card">
       <h3>Total Balance</h3>
       <p id="total-balance">0.00</p>
@@ -55,28 +99,48 @@
       <h3>Available Budget</h3>
       <p id="available-budget">0.00</p>
     </article>
+
   </section>
 
   <section class="quick-actions">
+
     <h2>Quick Actions</h2>
+
     <div class="action-grid">
-      <a href="pages/income.html" class="action-card">+ Add Income</a>
-      <a href="pages/expenses.html" class="action-card">− Add Expense</a>
-      <a href="pages/budget.html" class="action-card">Create Budget</a>
-      <a href="pages/reports.html" class="action-card">View Reports</a>
+      <a href="pages/income.html" class="action-card">
+        + Add Income
+      </a>
+
+      <a href="pages/expenses.html" class="action-card">
+        − Add Expense
+      </a>
+
+      <a href="pages/budget.html" class="action-card">
+        Create Budget
+      </a>
+
+      <a href="pages/reports.html" class="action-card">
+        View Reports
+      </a>
     </div>
+
   </section>
 
   <section class="dashboard-section">
+
     <h2>Recent Transactions</h2>
+
     <div id="recent-transactions">
       <p>No transactions yet.</p>
     </div>
+
   </section>
 
 </main>
 
 <script src="js/app.js"></script>
+<script src="config/supabase.js"></script>
 <script src="js/dashboard.js"></script>
+
 </body>
 </html>
