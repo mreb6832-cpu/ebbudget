@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <!-- Google Tag Manager -->
+  <script>
+    (function(w,d,s,l,i){
+      w[l]=w[l]||[];
+      w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+      var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),
+      dl=l!='dataLayer'?'&l='+l:'';
+      j.async=true;
+      j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+      f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PZK8977L');
+  </script>
+  <!-- End Google Tag Manager -->
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1769E0">
+  <meta name="robots" content="noindex, nofollow">
+
+  <title>Admin Dashboard | EBBUDGET</title>
+
+  <link rel="manifest" href="pwa/manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/admin.css">
+
+</head>
+
+<body>
+
+<!-- Google Tag Manager (noscript) -->
+<noscript>
+  <iframe
+    src="https://www.googletagmanager.com/ns.html?id=GTM-PZK8977L"
+    height="0"
+    width="0"
+    style="display:none;visibility:hidden">
+  </iframe>
+</noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+
+    <a href="admin.html" class="logo">
+      EB<span>BUDGET</span>
+    </a>
+
+    <p class="admin-label">ADMIN PANEL</p>
+
+    <nav class="admin-navigation">
+      <a href="admin.html" class="active">Dashboard</a>
+      <a href="#users">Users</a>
+      <a href="#activity">Platform Activity</a>
+      <a href="#reports">Reports</a>
+      <a href="#settings">Settings</a>
+    </nav>
+
+    <div class="admin-sidebar-bottom">
+      <a href="dashboard.html">User Dashboard</a>
+
+      <button id="admin-logout" type="button">
+        Logout
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+
+    <header class="admin-topbar">
+
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p>Manage and monitor EBBUDGET.</p>
+      </div>
+
+      <div class="admin-profile">
+        <span>Administrator</span>
+      </div>
+
+    </header>
+
+    <!-- PLATFORM OVERVIEW -->
+    <section class="admin-section">
+
+      <h2>Platform Overview</h2>
+
+      <div class="admin-stats-grid">
+
+        <article class="admin-stat-card">
+          <h3>Total Users</h3>
+          <p id="admin-total-users">--</p>
+        </article>
+
+        <article class="admin-stat-card">
+          <h3>Active Users</h3>
+          <p id="admin-active-users">--</p>
+        </article>
+
+        <article class="admin-stat-card">
+          <h3>Total Transactions</h3>
+          <p id="admin-total-transactions">--</p>
+        </article>
+
+        <article class="admin-stat-card">
+          <h3>Platform Status</h3>
+          <p id="admin-platform-status">Checking...</p>
+        </article>
+
+      </div>
+
+    </section>
+
+    <!-- USER MANAGEMENT -->
+    <section class="admin-section" id="users">
+
+      <div class="admin-section-heading">
+
+        <div>
+          <h2>User Management</h2>
+          <p>View registered EBBUDGET accounts.</p>
+        </div>
+
+        <input
+          type="search"
+          id="admin-user-search"
+          placeholder="Search users..."
+          aria-label="Search users"
+        >
+
+      </div>
+
+      <div class="admin-table-container">
+
+        <table class="admin-table">
+
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Joined</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="admin-users-list">
+            <tr>
+              <td colspan="6">Loading users...</td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+    <!-- PLATFORM ACTIVITY -->
+    <section class="admin-section" id="activity">
+
+      <h2>Platform Activity</h2>
+
+      <div id="admin-activity-list">
+        <p>Loading platform activity...</p>
+      </div>
+
+    </section>
+
+    <!-- REPORTS -->
+    <section class="admin-section" id="reports">
+
+      <h2>Platform Reports</h2>
+
+      <div class="admin-action-grid">
+
+        <a href="pages/reports.html" class="admin-action-card">
+          Financial Reports
+        </a>
+
+        <button id="admin-export-users" type="button">
+          Export User Report
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="admin-section" id="settings">
+
+      <h2>Platform Settings</h2>
+
+      <div class="admin-settings-card">
+
+        <p>Platform Name: EBBUDGET</p>
+        <p>Platform Type: Personal & Business Finance</p>
+        <p>Authentication: Supabase</p>
+        <p>Database: Supabase</p>
+        <p>Analytics: Google Tag Manager</p>
+        <p>Application: Progressive Web App</p>
+
+      </div>
+
+    </section>
+
+    <footer class="admin-footer">
+      <p>
+        EBBUDGET Admin Panel ©
+        <span class="current-year">2026</span>
+      </p>
+    </footer>
+
+  </main>
+
+</div>
+
+<!-- APPLICATION SCRIPTS -->
+<script src="js/app.js"></script>
+<script src="config/supabase.js"></script>
+<script src="js/admin.js"></script>
+
+</body>
+</html>
