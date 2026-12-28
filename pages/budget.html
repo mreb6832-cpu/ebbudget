@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>My Budgets | EBBUDGET</title>
+  <link rel="manifest" href="../pwa/manifest.json">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="../index.html" class="logo">EB<span>BUDGET</span></a>
+  <nav class="navigation">
+    <a href="../dashboard.html">Dashboard</a>
+    <a href="income.html">Income</a>
+    <a href="expenses.html">Expenses</a>
+    <a href="budget.html">Budgets</a>
+  </nav>
+</header>
+
+<main class="dashboard-container">
+
+  <section class="dashboard-heading">
+    <div>
+      <h1>My Budgets</h1>
+      <p>Plan and manage your spending limits.</p>
+    </div>
+  </section>
+
+  <section class="auth-card">
+    <h2>Create a Budget</h2>
+
+    <form id="budget-form">
+      <label for="budget-name">Budget Name</label>
+      <input type="text" id="budget-name"
+        placeholder="e.g. Monthly Shopping" required>
+
+      <label for="budget-wallet">Wallet</label>
+      <select id="budget-wallet" required>
+        <option value="personal">Personal Wallet</option>
+        <option value="business">Business Wallet</option>
+      </select>
+
+      <label for="budget-amount">Budget Amount</label>
+      <input type="number" id="budget-amount"
+        min="0.01" step="0.01" placeholder="Enter amount" required>
+
+      <label for="budget-currency">Currency</label>
+      <select id="budget-currency" required>
+        <option value="SEK">SEK</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+        <option value="RWF">RWF</option>
+      </select>
+
+      <label for="budget-period">Budget Period</label>
+      <select id="budget-period" required>
+        <option value="weekly">Weekly</option>
+        <option value="monthly" selected>Monthly</option>
+        <option value="yearly">Yearly</option>
+        <option value="custom">Custom</option>
+      </select>
+
+      <label for="budget-start">Start Date</label>
+      <input type="date" id="budget-start" required>
+
+      <label for="budget-end">End Date</label>
+      <input type="date" id="budget-end">
+
+      <button type="submit" class="btn btn-primary">
+        Create Budget
+      </button>
+
+      <p id="budget-message" role="status"></p>
+    </form>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Your Budgets</h2>
+    <div id="budget-list">
+      <p>No budgets created yet.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="../js/app.js"></script>
+<script src="../js/budget.js"></script>
+</body>
+</html>
