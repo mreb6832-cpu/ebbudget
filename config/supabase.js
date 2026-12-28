@@ -1,25 +1,35 @@
 
-(async () => {
+(() => {
+  window.EBBUDGET = window.EBBUDGET || {};
+
+  if (window.EBBUDGET.supabase || window.EBBUDGET.supabaseLoading) {
+    return;
+  }
+
   const SUPABASE_URL =
     "https://dqwfxhkfjsbcdymigizy.supabase.co";
 
   const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_VDm6OSje6tX6D-e8vwKHew_Psl35zfs";
 
-  try {
-    const { createClient } = await import(
-      "https://esm.sh/@supabase/supabase-js@2"
-    );
+  window.EBBUDGET.supabaseLoading = import(
+    "https://esm.sh/@supabase/supabase-js@2"
+  )
+    .then(({ createClient }) => {
+      const client = createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+      );
 
-    window.EBBUDGET = window.EBBUDGET || {};
+      window.EBBUDGET.supabase = client;
 
-    window.EBBUDGET.supabase = createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY
-    );
+      console.log("EBBUDGET Supabase connected.");
 
-    console.log("EBBUDGET Supabase connected!");
-  } catch (error) {
-    console.error("Supabase connection failed:", error);
-  }
+      return client;
+    })
+    .catch(error => {
+      console.error("Supabase connection failed:", error);
+      window.EBBUDGET.supabaseLoading = null;
+      throw error;
+    });
 })();
