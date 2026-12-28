@@ -1,46 +1,45 @@
 
+const AUTH_SCRIPT_URL = document.currentScript?.src;
+
 document.addEventListener("DOMContentLoaded", () => {
   const loginForm = document.getElementById("login-form");
   const registerForm = document.getElementById("register-form");
 
-  const CONFIG_URL = new URL("config/supabase.js", window.location.href).href;
+  async function getSupabase() {
+    window.EBBUDGET = window.EBBUDGET || {};
 
-  async function getSupabaseClient() {
-    if (window.EBBUDGET?.supabase) {
+    if (window.EBBUDGET.supabase) {
       return window.EBBUDGET.supabase;
     }
 
-    await new Promise((resolve, reject) => {
+    if (!window.EBBUDGET.supabaseLoading) {
       const script = document.createElement("script");
-      script.src = CONFIG_URL;
+      script.src = new URL(
+        "../config/supabase.js",
+        AUTH_SCRIPT_URL
+      ).href;
 
-      script.onload = resolve;
-      script.onerror = () => reject(
-        new Error("Could not load Supabase configuration.")
-      );
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = () =>
+          reject(new Error("Could not load Supabase configuration."));
+        document.head.appendChild(script);
+      });
+    }
 
-      document.head.appendChild(script);
-    });
+    const client = await window.EBBUDGET.supabaseLoading;
 
-    return new Promise((resolve, reject) => {
-      let attempts = 0;
+    if (!client) {
+      throw new Error("Supabase connection is unavailable.");
+    }
 
-      const timer = setInterval(() => {
-        if (window.EBBUDGET?.supabase) {
-          clearInterval(timer);
-          resolve(window.EBBUDGET.supabase);
-        } else if (++attempts >= 200) {
-          clearInterval(timer);
-          reject(new Error("Supabase connection timed out."));
-        }
-      }, 50);
-    });
+    return client;
   }
 
-  function showMessage(element, message, success = false) {
+  function showMessage(element, text, success = false) {
     if (!element) return;
 
-    element.textContent = message;
+    element.textContent = text;
     element.style.color = success ? "#15803d" : "#dc2626";
   }
 
@@ -52,14 +51,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const button = loginForm.querySelector('button[type="submit"]');
       const message = document.getElementById("login-message");
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
       button.disabled = true;
       showMessage(message, "Signing in...");
 
       try {
-        const supabase = await getSupabaseClient();
+        const supabase = await getSupabase();
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -72,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = "dashboard.html";
 
       } catch (error) {
-        showMessage(message, error.message || "Login failed.");
+        showMessage(message, error.message);
       } finally {
         button.disabled = false;
       }
@@ -87,22 +86,21 @@ document.addEventListener("DOMContentLoaded", () => {
       const button = registerForm.querySelector('button[type="submit"]');
       const message = document.getElementById("register-message");
 
-      const name = document.getElementById("name").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const confirmPassword =
-        document.getElementById("confirm-password").value;
-
-      if (password !== confirmPassword) {
-        showMessage(message, "Passwords do not match.");
-        return;
-      }
-
       button.disabled = true;
       showMessage(message, "Creating your account...");
 
       try {
-        const supabase = await getSupabaseClient();
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirm-password").value;
+
+        if (password !== confirmPassword) {
+          throw new Error("Passwords do not match.");
+        }
+
+        const supabase = await getSupabase();
 
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -127,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
       } catch (error) {
-        showMessage(message, error.message || "Registration failed.");
+        showMessage(message, error.message);
       } finally {
         button.disabled = false;
       }
