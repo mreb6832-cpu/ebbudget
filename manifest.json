@@ -1,0 +1,28 @@
+{
+  "id": "../index.html",
+  "name": "EBBUDGET",
+  "short_name": "EBBUDGET",
+  "description": "Manage your personal and business finances.",
+  "lang": "en",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f8ff",
+  "theme_color": "#2563eb",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "../assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
