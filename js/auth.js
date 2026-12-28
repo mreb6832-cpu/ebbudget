@@ -1,9 +1,16 @@
 
-const AUTH_SCRIPT_URL = document.currentScript?.src;
+const AUTH_SCRIPT_URL = document.currentScript.src;
 
 document.addEventListener("DOMContentLoaded", () => {
   const loginForm = document.getElementById("login-form");
   const registerForm = document.getElementById("register-form");
+
+  function showMessage(element, text, success = false) {
+    if (!element) return;
+
+    element.textContent = text;
+    element.style.color = success ? "#15803d" : "#dc2626";
+  }
 
   async function getSupabase() {
     window.EBBUDGET = window.EBBUDGET || {};
@@ -14,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!window.EBBUDGET.supabaseLoading) {
       const script = document.createElement("script");
+
       script.src = new URL(
         "../config/supabase.js",
         AUTH_SCRIPT_URL
@@ -22,25 +30,36 @@ document.addEventListener("DOMContentLoaded", () => {
       await new Promise((resolve, reject) => {
         script.onload = resolve;
         script.onerror = () =>
-          reject(new Error("Could not load Supabase configuration."));
+          reject(new Error("Cannot load Supabase configuration."));
+
         document.head.appendChild(script);
       });
     }
 
-    const client = await window.EBBUDGET.supabaseLoading;
-
-    if (!client) {
-      throw new Error("Supabase connection is unavailable.");
-    }
-
-    return client;
+    return await window.EBBUDGET.supabaseLoading;
   }
 
-  function showMessage(element, text, success = false) {
-    if (!element) return;
+  // Check role and redirect automatically
+  async function redirectByRole(supabase, user) {
+    const { data, error } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-    element.textContent = text;
-    element.style.color = success ? "#15803d" : "#dc2626";
+    if (error) {
+      throw new Error("Could not verify account role: " + error.message);
+    }
+
+    if (!data) {
+      throw new Error("Your account role has not been configured.");
+    }
+
+    if (data.role === "admin") {
+      window.location.replace("admin.html");
+    } else {
+      window.location.replace("dashboard.html");
+    }
   }
 
   // LOGIN
@@ -60,19 +79,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password
-        });
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password
+          });
 
         if (error) throw error;
 
-        showMessage(message, "Login successful!", true);
-        window.location.href = "dashboard.html";
+        await redirectByRole(supabase, data.user);
 
       } catch (error) {
         showMessage(message, error.message);
-      } finally {
         button.disabled = false;
       }
     });
@@ -83,16 +101,25 @@ document.addEventListener("DOMContentLoaded", () => {
     registerForm.addEventListener("submit", async event => {
       event.preventDefault();
 
-      const button = registerForm.querySelector('button[type="submit"]');
-      const message = document.getElementById("register-message");
+      const button =
+        registerForm.querySelector('button[type="submit"]');
+
+      const message =
+        document.getElementById("register-message");
 
       button.disabled = true;
       showMessage(message, "Creating your account...");
 
       try {
-        const name = document.getElementById("name").value.trim();
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
+        const name =
+          document.getElementById("name").value.trim();
+
+        const email =
+          document.getElementById("email").value.trim();
+
+        const password =
+          document.getElementById("password").value;
+
         const confirmPassword =
           document.getElementById("confirm-password").value;
 
@@ -114,19 +141,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (error) throw error;
 
-        if (data.session) {
-          window.location.href = "dashboard.html";
+        if (data.session && data.user) {
+          await redirectByRole(supabase, data.user);
         } else {
           showMessage(
             message,
-            "Account created! Check your email to confirm your account.",
+            "Account created! Check your email to confirm registration.",
             true
           );
+          button.disabled = false;
         }
 
       } catch (error) {
         showMessage(message, error.message);
-      } finally {
         button.disabled = false;
       }
     });
