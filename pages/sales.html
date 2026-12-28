@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Sales | EBBUDGET</title>
+
+  <link rel="manifest" href="../pwa/manifest.json">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="../index.html" class="logo">EB<span>BUDGET</span></a>
+  <nav class="navigation">
+    <a href="../dashboard.html">Dashboard</a>
+    <a href="products.html">Products</a>
+    <a href="suppliers.html">Suppliers</a>
+    <a href="sales.html">Sales</a>
+    <a href="profit.html">Profit</a>
+  </nav>
+</header>
+
+<main class="dashboard-container">
+
+  <section class="dashboard-heading">
+    <div>
+      <h1>Record a Sale</h1>
+      <p>Track your business sales and revenue.</p>
+    </div>
+  </section>
+
+  <section class="auth-card">
+    <form id="sales-form">
+
+      <label for="sale-product">Product Name</label>
+      <input type="text" id="sale-product"
+        placeholder="Enter product name" required>
+
+      <label for="sale-quantity">Quantity Sold</label>
+      <input type="number" id="sale-quantity"
+        min="1" step="1" placeholder="Enter quantity" required>
+
+      <label for="sale-price">Selling Price Per Item</label>
+      <input type="number" id="sale-price"
+        min="0.01" step="0.01" placeholder="0.00" required>
+
+      <label for="sale-currency">Currency</label>
+      <select id="sale-currency" required>
+        <option value="SEK">SEK</option>
+        <option value="EUR">EUR</option>
+        <option value="USD">USD</option>
+        <option value="GBP">GBP</option>
+        <option value="RWF">RWF</option>
+      </select>
+
+      <label for="sale-date">Sale Date</label>
+      <input type="date" id="sale-date" required>
+
+      <label for="sale-customer">Customer (Optional)</label>
+      <input type="text" id="sale-customer"
+        placeholder="Customer name">
+
+      <label for="sale-notes">Notes (Optional)</label>
+      <textarea id="sale-notes" rows="3"
+        placeholder="Additional sale details..."></textarea>
+
+      <button type="submit" class="btn btn-primary">
+        Save Sale
+      </button>
+
+      <p id="sales-message" role="status"></p>
+    </form>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Sales History</h2>
+    <div id="sales-list">
+      <p>No sales recorded yet.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="../js/app.js"></script>
+<script src="../js/sales.js"></script>
+</body>
+</html>
