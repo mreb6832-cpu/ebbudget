@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
   <title>Login | EBBUDGET</title>
+
   <link rel="manifest" href="pwa/manifest.json">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -25,12 +26,16 @@
 
     <form id="login-form">
       <label for="email">Email Address</label>
-      <input type="email" id="email" placeholder="Enter your email" required>
+      <input type="email" id="email"
+        placeholder="Enter your email" required>
 
       <label for="password">Password</label>
-      <input type="password" id="password" placeholder="Enter password" required>
+      <input type="password" id="password"
+        placeholder="Enter password" required>
 
-      <button type="submit" class="btn btn-primary">Login</button>
+      <button type="submit" class="btn btn-primary">
+        Login
+      </button>
 
       <p id="login-message" role="status"></p>
     </form>
@@ -42,5 +47,6 @@
 </main>
 
 <script src="js/app.js"></script>
+<script src="js/auth.js"></script>
 </body>
 </html>
