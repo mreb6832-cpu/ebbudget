@@ -1,0 +1,217 @@
+
+/* =========================================
+   EBBUDGET
+   File: css/responsive.css
+========================================= */
+
+/* TABLETS */
+
+@media screen and (max-width: 1024px) {
+
+  .hero {
+    padding: 70px 5%;
+    gap: 35px;
+  }
+
+  .hero h1 {
+    font-size: 45px;
+  }
+
+  .features-section {
+    padding: 75px 5%;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+/* MOBILE NAVIGATION */
+
+@media screen and (max-width: 768px) {
+
+  .main-header {
+    padding: 14px 5%;
+    min-height: 70px;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .navigation {
+    display: none;
+    position: absolute;
+    top: 70px;
+    left: 0;
+    width: 100%;
+    padding: 25px 5%;
+    background: #ffffff;
+    border-bottom: 1px solid #e8edf4;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+
+  .navigation.active {
+    display: flex;
+  }
+
+  .navigation a {
+    width: 100%;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 65px 6%;
+    text-align: center;
+    gap: 45px;
+  }
+
+  .hero-content {
+    margin: auto;
+  }
+
+  .hero-content > p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-buttons,
+  .hero-trust {
+    justify-content: center;
+  }
+
+  .hero-visual {
+    max-width: 480px;
+  }
+
+  .hero h1 {
+    font-size: 43px;
+  }
+
+  .features-section {
+    padding: 70px 6%;
+  }
+
+  .section-heading h2 {
+    font-size: 30px;
+  }
+
+  .cta-section {
+    margin: 35px 5%;
+    padding: 65px 20px;
+  }
+
+  .cta-section h2 {
+    font-size: 27px;
+  }
+
+  .main-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+
+}
+
+/* SMALL PHONES */
+
+@media screen and (max-width: 480px) {
+
+  .logo {
+    font-size: 18px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .hero {
+    padding: 50px 5%;
+  }
+
+  .hero h1 {
+    font-size: 35px;
+    letter-spacing: -1px;
+  }
+
+  .hero-content > p {
+    font-size: 14px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+  }
+
+  .hero-buttons a {
+    width: 100%;
+  }
+
+  .hero-trust {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dashboard-preview {
+    padding: 16px;
+  }
+
+  .preview-balance {
+    padding: 20px;
+  }
+
+  .preview-balance h2 {
+    font-size: 25px;
+  }
+
+  .preview-cards {
+    gap: 10px;
+  }
+
+  .preview-card {
+    padding: 12px;
+  }
+
+  .preview-card h3 {
+    font-size: 14px;
+  }
+
+  .preview-footer {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-card {
+    padding: 23px;
+  }
+
+  .section-heading h2 {
+    font-size: 26px;
+  }
+
+  .cta-section h2 {
+    font-size: 24px;
+  }
+
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+}
