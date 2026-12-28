@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Add Income | EBBUDGET</title>
+
+  <link rel="manifest" href="../pwa/manifest.json">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="../index.html" class="logo">EB<span>BUDGET</span></a>
+  <nav class="navigation">
+    <a href="../dashboard.html">Dashboard</a>
+    <a href="income.html">Income</a>
+    <a href="expenses.html">Expenses</a>
+    <a href="budget.html">Budgets</a>
+  </nav>
+</header>
+
+<main class="dashboard-container">
+
+  <section class="dashboard-heading">
+    <div>
+      <h1>Add Income</h1>
+      <p>Record money received in your wallet.</p>
+    </div>
+  </section>
+
+  <section class="auth-card">
+    <form id="income-form">
+
+      <label for="income-title">Income Name</label>
+      <input type="text" id="income-title"
+        placeholder="e.g. Salary, Sales, Gift" required>
+
+      <label for="income-amount">Amount</label>
+      <input type="number" id="income-amount"
+        min="0.01" step="0.01"
+        placeholder="Enter amount" required>
+
+      <label for="income-currency">Currency</label>
+      <select id="income-currency" required>
+        <option value="SEK">SEK – Swedish Krona</option>
+        <option value="EUR">EUR – Euro</option>
+        <option value="USD">USD – US Dollar</option>
+        <option value="GBP">GBP – British Pound</option>
+        <option value="RWF">RWF – Rwandan Franc</option>
+      </select>
+
+      <label for="income-wallet">Wallet</label>
+      <select id="income-wallet" required>
+        <option value="personal">Personal Wallet</option>
+        <option value="business">Business Wallet</option>
+      </select>
+
+      <label for="income-category">Category</label>
+      <select id="income-category" required>
+        <option value="salary">Salary</option>
+        <option value="sales">Sales</option>
+        <option value="business">Business Income</option>
+        <option value="freelance">Freelance</option>
+        <option value="investment">Investment Returns</option>
+        <option value="gift">Gift</option>
+        <option value="other">Other</option>
+      </select>
+
+      <label for="income-date">Date Received</label>
+      <input type="date" id="income-date" required>
+
+      <label for="income-notes">Notes (Optional)</label>
+      <textarea id="income-notes"
+        rows="4" placeholder="Add more details..."></textarea>
+
+      <button type="submit" class="btn btn-primary">
+        Save Income
+      </button>
+
+      <p id="income-message" role="status"></p>
+    </form>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Recent Income</h2>
+    <div id="income-list">
+      <p>No income recorded yet.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="../js/app.js"></script>
+<script src="../js/income.js"></script>
+</body>
+</html>
