@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginForm = document.getElementById("login-form");
   const registerForm = document.getElementById("register-form");
 
-  const CONFIG_URL = new URL("../config/supabase.js", document.currentScript.src).href;
+  const CONFIG_URL = new URL("config/supabase.js", window.location.href).href;
 
   async function getSupabaseClient() {
     if (window.EBBUDGET?.supabase) {
