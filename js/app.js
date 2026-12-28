@@ -1,4 +1,5 @@
-// EBBUDGET - Main App
+
+const appScriptURL = document.currentScript?.src;
 
 document.addEventListener("DOMContentLoaded", () => {
   // Mobile navigation
@@ -12,26 +13,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Current year
-  const yearElements = document.querySelectorAll(".current-year");
-
-  yearElements.forEach(element => {
+  document.querySelectorAll(".current-year").forEach(element => {
     element.textContent = new Date().getFullYear();
   });
 
-  // Close mobile menu after clicking a link
+  // Close mobile menu
   document.querySelectorAll(".navigation a").forEach(link => {
     link.addEventListener("click", () => {
       navigation?.classList.remove("active");
     });
   });
 
-  // PWA service worker
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("/pwa/sw.js")
-      .catch(error => {
-        console.error("PWA registration failed:", error);
-      });
-  }
+  // Register PWA service worker
+  if ("serviceWorker" in navigator && appScriptURL) {
+    const workerURL = new URL("../sw.js", appScriptURL);
 
-  console.log("EBBUDGET initialized successfully.");
+    navigator.serviceWorker.register(workerURL.href)
+      .then(() => console.log("EBBUDGET PWA is ready."))
+      .catch(error => console.error("PWA error:", error));
+  }
 });
