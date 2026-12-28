@@ -1,40 +1,73 @@
 
-document.addEventListener("DOMContentLoaded", () => {
+const PRODUCTS_SCRIPT_URL = document.currentScript.src;
+
+document.addEventListener("DOMContentLoaded", async () => {
   const form = document.getElementById("product-form");
   const list = document.getElementById("product-list");
   const message = document.getElementById("product-message");
 
-  const STORAGE_KEY = "ebbudget_products";
+  if (!form) return;
 
-  function getProducts() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    } catch {
-      return [];
-    }
+  let supabase;
+
+  function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.color = success ? "#15803d" : "#dc2626";
   }
 
-  function saveProducts(products) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+  async function getSupabase() {
+    if (window.EBBUDGET?.supabase) {
+      return window.EBBUDGET.supabase;
+    }
+
+    const script = document.createElement("script");
+    script.src = new URL(
+      "../config/supabase.js",
+      PRODUCTS_SCRIPT_URL
+    ).href;
+
+    await new Promise((resolve, reject) => {
+      script.onload = resolve;
+      script.onerror = () => reject(
+        new Error("Cannot load Supabase configuration.")
+      );
+      document.head.appendChild(script);
+    });
+
+    for (let i = 0; i < 200; i++) {
+      if (window.EBBUDGET?.supabase) {
+        return window.EBBUDGET.supabase;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    throw new Error("Supabase connection timed out.");
   }
 
   function formatMoney(amount, currency) {
     return new Intl.NumberFormat(undefined, {
       style: "currency",
       currency
-    }).format(amount);
+    }).format(Number(amount));
   }
 
-  function renderProducts() {
-    const products = getProducts();
+  async function loadProducts() {
     list.replaceChildren();
 
-    if (products.length === 0) {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
       list.textContent = "No products added yet.";
       return;
     }
 
-    products.forEach(product => {
+    data.forEach(product => {
       const card = document.createElement("article");
       card.className = "stat-card";
 
@@ -55,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const profit = document.createElement("p");
       profit.textContent =
         `Potential profit per item: ${formatMoney(
-          product.price - product.cost,
+          Number(product.price) - Number(product.cost),
           product.currency
         )}`;
 
@@ -70,77 +103,115 @@ document.addEventListener("DOMContentLoaded", () => {
       deleteButton.className = "btn";
       deleteButton.textContent = "Delete";
 
-      deleteButton.addEventListener("click", () => {
-        const updated = getProducts().filter(
-          item => item.id !== product.id
-        );
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm(`Delete ${product.name}?`)) return;
 
-        saveProducts(updated);
-        renderProducts();
+        const { error } = await supabase
+          .from("products")
+          .delete()
+          .eq("id", product.id);
+
+        if (error) {
+          showMessage(error.message);
+          return;
+        }
+
+        showMessage("Product deleted successfully.", true);
+        await loadProducts();
       });
 
       card.append(
-        name,
-        category,
-        cost,
-        price,
-        profit,
-        stock,
-        notes,
-        deleteButton
+        name, category, cost, price,
+        profit, stock, notes, deleteButton
       );
 
       list.appendChild(card);
     });
   }
 
-  form.addEventListener("submit", event => {
-    event.preventDefault();
+  try {
+    supabase = await getSupabase();
 
-    const name = document.getElementById("product-name").value.trim();
-    const category = document.getElementById("product-category").value.trim();
-    const cost = Number(document.getElementById("product-cost").value);
-    const price = Number(document.getElementById("product-price").value);
-    const currency = document.getElementById("product-currency").value;
-    const stock = Number(document.getElementById("product-stock").value);
-    const notes = document.getElementById("product-notes").value.trim();
+    const { data, error } = await supabase.auth.getUser();
 
-    if (
-      !name ||
-      !category ||
-      !Number.isFinite(cost) ||
-      !Number.isFinite(price) ||
-      !Number.isInteger(stock) ||
-      cost < 0 ||
-      price <= 0 ||
-      stock < 0
-    ) {
-      message.textContent = "Please enter valid product information.";
+    if (error || !data.user) {
+      window.location.href = "../login.html";
       return;
     }
 
-    const products = getProducts();
+    await loadProducts();
 
-    products.push({
-      id: crypto.randomUUID
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random()}`,
-      name,
-      category,
-      cost,
-      price,
-      currency,
-      stock,
-      notes,
-      createdAt: new Date().toISOString()
-    });
+  } catch (error) {
+    showMessage(error.message);
+  }
 
-    saveProducts(products);
-    form.reset();
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
 
-    message.textContent = "Product saved successfully!";
-    renderProducts();
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+
+    try {
+      const name = document
+        .getElementById("product-name").value.trim();
+
+      const category = document
+        .getElementById("product-category").value.trim();
+
+      const cost = Number(
+        document.getElementById("product-cost").value
+      );
+
+      const price = Number(
+        document.getElementById("product-price").value
+      );
+
+      const currency =
+        document.getElementById("product-currency").value;
+
+      const stock = Number(
+        document.getElementById("product-stock").value
+      );
+
+      const notes = document
+        .getElementById("product-notes").value.trim();
+
+      if (
+        !name ||
+        !category ||
+        !Number.isFinite(cost) ||
+        !Number.isFinite(price) ||
+        !Number.isInteger(stock) ||
+        cost < 0 ||
+        price <= 0 ||
+        stock < 0
+      ) {
+        throw new Error("Please enter valid product information.");
+      }
+
+      const { error } = await supabase
+        .from("products")
+        .insert({
+          name,
+          category,
+          cost,
+          price,
+          currency,
+          stock,
+          notes: notes || null
+        });
+
+      if (error) throw error;
+
+      form.reset();
+
+      showMessage("Product saved to Supabase!", true);
+      await loadProducts();
+
+    } catch (error) {
+      showMessage(error.message);
+    } finally {
+      button.disabled = false;
+    }
   });
-
-  renderProducts();
 });
