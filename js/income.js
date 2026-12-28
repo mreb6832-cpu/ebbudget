@@ -1,33 +1,73 @@
 
-document.addEventListener("DOMContentLoaded", () => {
+const INCOME_SCRIPT_URL = document.currentScript.src;
+
+document.addEventListener("DOMContentLoaded", async () => {
   const form = document.getElementById("income-form");
   const list = document.getElementById("income-list");
   const message = document.getElementById("income-message");
 
-  const STORAGE_KEY = "ebbudget_income";
+  if (!form) return;
 
-  function getIncome() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    } catch {
-      return [];
+  function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.color = success ? "#15803d" : "#dc2626";
+  }
+
+  async function getSupabase() {
+    if (window.EBBUDGET?.supabase) {
+      return window.EBBUDGET.supabase;
     }
+
+    const script = document.createElement("script");
+    script.src = new URL(
+      "../config/supabase.js",
+      INCOME_SCRIPT_URL
+    ).href;
+
+    await new Promise((resolve, reject) => {
+      script.onload = resolve;
+      script.onerror = () => reject(
+        new Error("Cannot load Supabase configuration.")
+      );
+      document.head.appendChild(script);
+    });
+
+    for (let i = 0; i < 200; i++) {
+      if (window.EBBUDGET?.supabase) {
+        return window.EBBUDGET.supabase;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
+    throw new Error("Supabase connection timed out.");
   }
 
-  function saveIncome(items) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  function formatMoney(amount, currency) {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency
+    }).format(Number(amount));
   }
 
-  function renderIncome() {
-    const items = getIncome();
+  let supabase;
+
+  async function loadIncome() {
     list.replaceChildren();
 
-    if (items.length === 0) {
+    const { data, error } = await supabase
+      .from("income")
+      .select("*")
+      .order("transaction_date", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
       list.textContent = "No income recorded yet.";
       return;
     }
 
-    items.forEach(item => {
+    data.forEach(item => {
       const card = document.createElement("article");
       card.className = "stat-card";
 
@@ -35,14 +75,11 @@ document.addEventListener("DOMContentLoaded", () => {
       title.textContent = item.title;
 
       const amount = document.createElement("p");
-      amount.textContent = new Intl.NumberFormat(undefined, {
-        style: "currency",
-        currency: item.currency
-      }).format(item.amount);
+      amount.textContent = formatMoney(item.amount, item.currency);
 
       const details = document.createElement("p");
       details.textContent =
-        `${item.category} • ${item.wallet} wallet • ${item.date}`;
+        `${item.category} • ${item.wallet} wallet • ${item.transaction_date}`;
 
       const notes = document.createElement("p");
       notes.textContent = item.notes || "";
@@ -52,9 +89,21 @@ document.addEventListener("DOMContentLoaded", () => {
       deleteButton.className = "btn";
       deleteButton.textContent = "Delete";
 
-      deleteButton.addEventListener("click", () => {
-        saveIncome(getIncome().filter(entry => entry.id !== item.id));
-        renderIncome();
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm("Delete this income record?")) return;
+
+        const { error } = await supabase
+          .from("income")
+          .delete()
+          .eq("id", item.id);
+
+        if (error) {
+          showMessage(error.message);
+          return;
+        }
+
+        showMessage("Income deleted successfully.", true);
+        await loadIncome();
       });
 
       card.append(title, amount, details, notes, deleteButton);
@@ -62,43 +111,83 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  form.addEventListener("submit", event => {
-    event.preventDefault();
+  try {
+    supabase = await getSupabase();
 
-    const title = document.getElementById("income-title").value.trim();
-    const amount = Number(document.getElementById("income-amount").value);
-    const currency = document.getElementById("income-currency").value;
-    const wallet = document.getElementById("income-wallet").value;
-    const category = document.getElementById("income-category").value;
-    const date = document.getElementById("income-date").value;
-    const notes = document.getElementById("income-notes").value.trim();
+    const { data, error } = await supabase.auth.getUser();
 
-    if (!title || !Number.isFinite(amount) || amount <= 0 || !date) {
-      message.textContent = "Please enter valid income details.";
+    if (error || !data.user) {
+      window.location.href = "../login.html";
       return;
     }
 
-    const items = getIncome();
+    await loadIncome();
 
-    items.push({
-      id: crypto.randomUUID
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random()}`,
-      title,
-      amount,
-      currency,
-      wallet,
-      category,
-      date,
-      notes,
-      createdAt: new Date().toISOString()
-    });
+  } catch (error) {
+    showMessage(error.message);
+  }
 
-    saveIncome(items);
-    form.reset();
-    message.textContent = "Income saved successfully!";
-    renderIncome();
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+
+    try {
+      const title = document
+        .getElementById("income-title").value.trim();
+
+      const amount = Number(
+        document.getElementById("income-amount").value
+      );
+
+      const currency =
+        document.getElementById("income-currency").value;
+
+      const wallet =
+        document.getElementById("income-wallet").value;
+
+      const category =
+        document.getElementById("income-category").value;
+
+      const date =
+        document.getElementById("income-date").value;
+
+      const notes = document
+        .getElementById("income-notes").value.trim();
+
+      if (
+        !title ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        !date
+      ) {
+        throw new Error("Please enter valid income details.");
+      }
+
+      const { error } = await supabase
+        .from("income")
+        .insert({
+          title,
+          amount,
+          currency,
+          wallet,
+          category,
+          transaction_date: date,
+          notes: notes || null
+        });
+
+      if (error) throw error;
+
+      form.reset();
+
+      showMessage("Income saved to Supabase!", true);
+      await loadIncome();
+
+    } catch (error) {
+      showMessage(error.message);
+    } finally {
+      button.disabled = false;
+    }
   });
-
-  renderIncome();
 });
