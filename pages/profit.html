@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Profit | EBBUDGET</title>
+
+  <link rel="manifest" href="../pwa/manifest.json">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+<header class="header">
+  <a href="../index.html" class="logo">EB<span>BUDGET</span></a>
+  <nav class="navigation">
+    <a href="../dashboard.html">Dashboard</a>
+    <a href="products.html">Products</a>
+    <a href="sales.html">Sales</a>
+    <a href="profit.html">Profit</a>
+    <a href="reports.html">Reports</a>
+  </nav>
+</header>
+
+<main class="dashboard-container">
+
+  <section class="dashboard-heading">
+    <div>
+      <h1>Business Profit</h1>
+      <p>Understand your business income, costs and profit.</p>
+    </div>
+  </section>
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <h3>Total Revenue</h3>
+      <p id="profit-revenue">0.00</p>
+    </article>
+
+    <article class="stat-card">
+      <h3>Total Costs</h3>
+      <p id="profit-costs">0.00</p>
+    </article>
+
+    <article class="stat-card">
+      <h3>Gross Profit</h3>
+      <p id="gross-profit">0.00</p>
+    </article>
+
+    <article class="stat-card">
+      <h3>Net Profit</h3>
+      <p id="net-profit">0.00</p>
+    </article>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Profit Overview</h2>
+    <p id="profit-overview">
+      Your profit summary will appear here when sales and costs are recorded.
+    </p>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>Profit Calculation</h2>
+    <p>Gross Profit = Revenue − Cost of Goods Sold</p>
+    <p>Net Profit = Gross Profit − Other Business Expenses</p>
+  </section>
+
+</main>
+
+<script src="../js/app.js"></script>
+<script src="../js/profit.js"></script>
+</body>
+</html>
