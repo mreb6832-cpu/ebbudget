@@ -29,18 +29,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     await new Promise((resolve, reject) => {
       script.onload = resolve;
       script.onerror = () =>
-        reject(new Error("Cannot load Supabase configuration."));
+        reject(new Error("Cannot load Supabase."));
       document.head.appendChild(script);
     });
 
-    for (let i = 0; i < 200; i++) {
-      if (window.EBBUDGET?.supabase) {
-        return window.EBBUDGET.supabase;
-      }
-      await new Promise(resolve => setTimeout(resolve, 100));
+    if (window.EBBUDGET.supabaseLoading) {
+      await window.EBBUDGET.supabaseLoading;
     }
 
-    throw new Error("Supabase connection timed out.");
+    return window.EBBUDGET.supabase;
   }
 
   function money(amount, currency) {
@@ -60,7 +57,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (error) throw error;
 
-    if (!data || data.length === 0) {
+    if (!data.length) {
       list.textContent = "No sales recorded yet.";
       return;
     }
@@ -80,72 +77,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       const profit = document.createElement("p");
       profit.textContent =
-        `Estimated profit: ${money(sale.profit, sale.currency)}`;
+        `Profit: ${money(sale.profit, sale.currency)}`;
 
-      const details = document.createElement("p");
-      details.textContent =
-        `${sale.sale_date} • Customer: ${sale.customer || "Not specified"}`;
+      const date = document.createElement("p");
+      date.textContent = sale.sale_date;
 
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.className = "btn";
-      deleteButton.textContent = "Delete";
+      card.append(title, quantity, total, profit, date);
 
-      deleteButton.addEventListener("click", async () => {
-        if (!confirm("Delete this sale?")) return;
-
-        deleteButton.disabled = true;
-
-        try {
-          const { error } = await supabase
-            .from("sales")
-            .delete()
-            .eq("id", sale.id);
-
-          if (error) throw error;
-
-          // Restore stock when the sale was linked to a product.
-          if (sale.product_id) {
-            const { data: product, error: productError } =
-              await supabase
-                .from("products")
-                .select("id, stock")
-                .eq("id", sale.product_id)
-                .maybeSingle();
-
-            if (productError) throw productError;
-
-            if (product) {
-              const { error: stockError } = await supabase
-                .from("products")
-                .update({
-                  stock: product.stock + sale.quantity
-                })
-                .eq("id", product.id);
-
-              if (stockError) {
-                throw new Error(
-                  "Sale deleted, but stock restoration failed: " +
-                  stockError.message
-                );
-              }
-            }
-          }
-
-          showMessage("Sale deleted successfully.", true);
-          await loadSales();
-
-        } catch (error) {
-          showMessage(error.message);
-        } finally {
-          deleteButton.disabled = false;
-        }
-      });
-
-      card.append(
-        title, quantity, total, profit, details, deleteButton
-      );
-
+      // Linked sale deletion will be enabled after
+      // the secure database delete function is added.
       list.appendChild(card);
     });
   }
@@ -171,9 +111,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
-
-    let product = null;
-    let originalStock = null;
 
     try {
       const productName = document
@@ -210,94 +147,39 @@ document.addEventListener("DOMContentLoaded", async () => {
         throw new Error("Please enter valid sale information.");
       }
 
-      // Find matching inventory product.
-      const { data: matches, error: searchError } = await supabase
+      // Find the user's inventory product.
+      const { data: products, error: searchError } = await supabase
         .from("products")
-        .select("id, name, cost, currency, stock")
+        .select("id, name")
         .eq("name", productName)
         .limit(2);
 
       if (searchError) throw searchError;
 
-      if (matches.length > 1) {
-        throw new Error(
-          "Multiple products have this name. Use a unique product name."
-        );
+      if (products.length > 1) {
+        throw new Error("Multiple products have this name. Use a unique name.");
       }
 
-      product = matches[0] || null;
+      const product = products[0] || null;
 
-      let productId = null;
-      let unitCost = 0;
+      // Save sale and update stock in one database transaction.
+      const { error } = await supabase.rpc("record_sale", {
+        p_product_id: product?.id || null,
+        p_product_name: productName,
+        p_quantity: quantity,
+        p_unit_price: unitPrice,
+        p_currency: currency,
+        p_sale_date: date,
+        p_customer: customer || null,
+        p_notes: notes || null
+      });
 
-      if (product) {
-        if (product.currency !== currency) {
-          throw new Error(
-            "Sale currency must match the product currency."
-          );
-        }
-
-        if (product.stock < quantity) {
-          throw new Error(
-            `Not enough stock. Available: ${product.stock}`
-          );
-        }
-
-        originalStock = product.stock;
-        productId = product.id;
-        unitCost = Number(product.cost);
-
-        // Reduce inventory.
-        const { error: stockError } = await supabase
-          .from("products")
-          .update({
-            stock: product.stock - quantity
-          })
-          .eq("id", product.id);
-
-        if (stockError) throw stockError;
-      }
-
-      const total = quantity * unitPrice;
-      const costTotal = quantity * unitCost;
-      const profit = total - costTotal;
-
-      // Save sale.
-      const { error: saleError } = await supabase
-        .from("sales")
-        .insert({
-          product_id: productId,
-          product_name: productName,
-          quantity,
-          unit_price: unitPrice,
-          total,
-          unit_cost: unitCost,
-          cost_total: costTotal,
-          profit,
-          currency,
-          sale_date: date,
-          customer: customer || null,
-          notes: notes || null
-        });
-
-      if (saleError) {
-        // Attempt to restore stock if saving the sale fails.
-        if (product && originalStock !== null) {
-          await supabase
-            .from("products")
-            .update({ stock: originalStock })
-            .eq("id", product.id);
-        }
-
-        throw saleError;
-      }
+      if (error) throw error;
 
       form.reset();
 
       showMessage(
-        product
-          ? "Sale saved! Product stock updated."
-          : "Sale saved without linking an inventory product.",
+        "Sale saved successfully! Stock updated.",
         true
       );
 
